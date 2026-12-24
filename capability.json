@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/content-editor",
+  "version": "0.1.0-target",
+  "classification": "presentation",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "ContentEditor",
+      "contractVersion": "1",
+      "interfaces": [
+        "editor-presentation",
+        "field-editing",
+        "collaboration-presentation",
+        "specialist-editing",
+        "error-definitions",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "RichText",
+      "contractVersion": "1",
+      "optional": false,
+      "purpose": "Canonical format, validation and safe-tree model. All presentation modes."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "1",
+      "optional": false,
+      "purpose": "Accessible primitives and safe rendering. All presentation modes."
+    },
+    {
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "1",
+      "optional": false,
+      "purpose": "Effective semantic theme. All presentation modes."
+    },
+    {
+      "capability": "PublisherService",
+      "contractVersion": "2",
+      "optional": true,
+      "purpose": "Authoritative document, structured-content, collaborative-session, checkpoint, revision and lifecycle contracts. Managed document, workbook and whiteboard modes. Managed modes unavailable; standalone supplied field editor remains.",
+      "interfaces": [
+        "document-definition",
+        "document-revision",
+        "publication-approval",
+        "publication-lifecycle",
+        "publication-query",
+        "collaborative-authoring",
+        "structured-document-content"
+      ]
+    },
+    {
+      "capability": "Media",
+      "contractVersion": "1",
+      "optional": true,
+      "purpose": "Authorised reference selection and eligibility. Reference control. Disable media control; owner constraints remain."
+    },
+    {
+      "capability": "Metadata",
+      "contractVersion": "1",
+      "optional": true,
+      "purpose": "Authorised taxonomy and semantic checks. Classification panel. Disable panel."
+    },
+    {
+      "capability": "SEO",
+      "contractVersion": "1",
+      "optional": true,
+      "purpose": "Source-qualified SEO assignment and preview. SEO panel. Disable panel."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "1",
+      "optional": false,
+      "purpose": "Canonical safe error definitions and normalisation. All presentation modes."
+    },
+    {
+      "capability": "Export",
+      "contractVersion": "1",
+      "optional": true,
+      "purpose": "Authorised owner-selected safe rendering. Document export. Disable export."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./field"
+  ],
+  "integration": {
+    "composition": "composeEditor",
+    "status": "Target contract; provider facets reconciled. Production implementation and real-provider evidence remain outstanding."
+  }
+}
