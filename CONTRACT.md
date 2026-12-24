@@ -6,11 +6,11 @@
 
 ## 0. Installation, registration and public entry points
 
-Once implemented and accepted, install the package at an exact accepted Git revision, add `@nuxt-layers/content-editor` to the host Nuxt layer selection once, with compatible selected provider layers registered through their own contracts. This repository currently has no package manifest or usable runtime; do not attempt to install it as a working editor. The intended root entry point `@nuxt-layers/content-editor` exports the types and `composeEditor`, `validateField`, `previewField`, `editField`, `resetField`, and the immutable catalogue `CONTENT_EDITOR_ERRORS`. Nuxt registers the named components in §7 through `#components`; no imports from internal files. No mandatory direct layer inheritance; composition selects providers independently. Native help and i18n resources are discovered by the platform resource mechanism. No independent Nitro plugin, business route, endpoint, persistent storage, queue or infrastructure port.
+Once implemented and accepted, install the package at an exact accepted Git revision, add `@nuxt-layers/content-editor` to the host Nuxt layer selection once, with compatible selected provider layers registered through their own contracts. This repository currently has no package manifest or usable runtime; do not attempt to install it as a working editor. The intended root entry point `@nuxt-layers/content-editor` exports the types and `composeEditor`, `validateField`, `previewField`, `editField`, `resetField`, and the immutable catalogue `CONTENT_EDITOR_ERRORS`. The additive `@nuxt-layers/content-editor/field` entry point offers the same field functions, catalogue and field-only overload of `composeEditor` without any Publisher, Media, Metadata, SEO or Export type imports or package resolution. Nuxt field-only selection registers ContentEditorField independently; optional provider declarations are not resolved until selected. No second composition operation or package. Nuxt registers the named components in §7 through `#components`; no imports from internal files. No mandatory direct layer inheritance; composition selects providers independently. Native help and i18n resources are discovered by the platform resource mechanism. No independent Nitro plugin, business route, endpoint, persistent storage, queue or infrastructure port.
 
 Composition is one synchronous declaration, installed once in the host's Nuxt presentation composition boundary; it receives owner-bound clients, compatible resource contributions and trusted effective context from the host. It returns ready/unavailable per selected mode, and provides scoped mount/unmount; no authority is granted by registration. Host supplies only application placement, selected modes, authorised context and already composed provider facilities, not reusable mapping or validation logic. The Editor/provider ships the reusable mappings. Count all capability-specific host wiring against the ADR-0012 50-line ceiling. On release, pin accepted revision and freeze lockfile; no private source imports. No direct calls to IAM, Configuration, Help, Search, Localisation or Logging.
 
-The following behavioural specification and public signatures apply together. Where a dependency facet is not published, the typed Editor projection describes what the Editor must receive, not an assertion that the provider currently exports that shape. Full managed-mode activation is blocked until source-owned contracts are reconciled (§8). No substitute may be accepted as production provider.
+The following behavioural specification and public signatures apply together. All selected dependency facets are published target specifications (§8). The Editor projection consumes those exact owner types and never establishes a second canonical wire format. Production activation remains conditional on accepted compatible implementations and actual authority. No substitute may be accepted as production provider.
 ## 1. Purpose and ownership
 
 **CED-01.** Supply the complete generic editorial presentation for Publisher-registered types, including articles, news, pages, announcements, albums, help publications, policy documents and application-generated documents. Authors compose and recover drafts; reviewers inspect exact revisions and applicable approvals; publishers manage release, withdrawal, schedules and retirement; administrators see authorised queues and resolve issues. Hosts select and place the workspace, including type-filtered links, without reproducing its editorial behaviour. Publisher remains independently usable without it.
@@ -35,7 +35,7 @@ List authorised documents by selected type, lifecycle state, locale and supporte
 
 Open a current document or authorised historical revision. History shows revision, author resolved via authorised Profile presentation, time, status and provenance; compare source values with a keyboard-accessible field-by-field diff, highlighting additions/removals without rendering raw markup. Restore explicitly names the historical version and current expected version; it requests a new owner-controlled revision, not deletion of intervening history. Historical previews are labelled as such. Source-owner preview is authoritative for that revision, using the safe tree, resolved references and applicable restrictions, with no indexing or assumption of publication. Unsaved local preview is labelled approximate and non-public; it cannot certify eligibility.
 
-The workspace presents current draft/review/approved/scheduled/published/withdrawn/archived states using owner values, not a parallel state machine. Source action metadata and independent current access govern create, save, submit, withdraw review, publish now or schedule publication/withdrawal, unpublish, archive, reopen, restore and permanent removal. Show only applicable actions, or an accessible explanation of an unavailable action where disclosure is authorised. Review and publish show exact saved revision, relevant approval/consent/hold and asset eligibility; any changed digest must be re-evaluated by the source. Scheduled times show explicit zone and offset; ambiguous or nonexistent local times must be resolved before submission. On unpublish/archive show current backlinks and require explicit acknowledgement of the count; on delete show scope and irreversible consequences, require confirmation and current expected version. Bulk selection is limited to the visible authorised result set; no generic bulk lifecycle command or guessed atomicity. Where selected, perform individual supported commands with explicit per-item receipts and stop on context loss; no bulk permanent deletion. An unavailable policy, security or procedural decision cannot be treated as approval.
+The workspace presents current draft/review/approved/scheduled/published/withdrawn/archived states using owner values, not a parallel state machine. PublisherStatus is the five-state owner vocabulary (draft, in-review, scheduled, published, archived); present approved/withdrawn as qualified owner evidence/transition outcome, not new persisted statuses. Source action metadata and independent current access govern create, save, submit, withdraw review, publish now or schedule publication/withdrawal, unpublish, archive, reopen, restore and permanent removal. Show only applicable actions, or an accessible explanation of an unavailable action where disclosure is authorised. Review and publish show exact saved revision, relevant approval/consent/hold and asset eligibility; any changed digest must be re-evaluated by the source. Scheduled times show explicit zone and offset; ambiguous or nonexistent local times must be resolved before submission. On unpublish/archive show current backlinks and require explicit acknowledgement of the count; on delete show scope and irreversible consequences, require confirmation and current expected version. Bulk selection is limited to the visible authorised result set; no generic bulk lifecycle command or guessed atomicity. Where selected, perform individual supported commands with explicit per-item receipts and stop on context loss; no bulk permanent deletion. An unavailable policy, security or procedural decision cannot be treated as approval.
 
 ### Working state, autosave and collaboration
 
@@ -82,7 +82,7 @@ All models are transient presentation values unless explicitly owned by a source
 
 ### Typed operations and transport mappings
 
-Names in this table are conceptual Content Editor public interactions; owner methods are existing Publisher contract mappings where named. Composition supplies compatible public functions/clients; the editor owns no independent business HTTP API, including when embedded. A host may use Publisher's HTTP API or a reusable owner-provided server binding when it is disabled, without private access or duplicating rules. No new endpoint is asserted to exist.
+Names in this table are conceptual Content Editor public interactions; owner methods are existing Publisher contract mappings where named. Composition supplies compatible public functions/clients; the editor owns no independent business HTTP API, including when embedded. A host may use Publisher's HTTP API or a reusable owner-provided server binding when it is disabled, without private access or duplicating rules. No new Editor endpoint is asserted to exist. The Publisher editorial-2 target projection and new routes are specified in Publisher's public contract.
 
 | Typed operation | HTTP method and path (Publisher prefix /api/publisher) | Permission | Input → output |
 |---|---|---|---|
@@ -100,6 +100,7 @@ Names in this table are conceptual Content Editor public interactions; owner met
 | publish / schedule / unpublish / archive | POST /admin/documents/{id}/actions | publisher.<type>.publish | Action, expectedVersion, applicable schedule/backlink acknowledgement → Receipt (act()). |
 | remove | DELETE /admin/documents/{id} | publisher.<type>.delete | ID, expectedVersion, explicit confirmation in UI → source deletion result/version count (remove()). |
 | reconcile | GET /admin/documents/{id}/receipts/{requestId} and GET /admin/documents/{id} | view-draft and authority for receipt | Outstanding request/ID/base → confirmed matching receipt, current source facts, or unresolved uncertainty; no deletion inferred. |
+| reconcileCreation | GET /admin/receipts/{requestId} | type edit and originating receipt authority | Type and request ID when create/import ID is unknown → qualified receipt or concealed/unknown. |
 | joinSession / recoverSession | POST /admin/documents/{id}/sessions | view-draft; edit for write membership | Mode, format version, prior epoch/watermark? → authorised session, snapshot or replay/reset, current base, expiry. |
 | subscribeSession | GET /admin/documents/{id}/sessions/{sessionId}/stream | view-draft and active membership | Epoch, after watermark → authenticated ordered stream of changes, presence and status. |
 | applyUpdate / updatePresence | POST /admin/documents/{id}/sessions/{sessionId}/updates or /presence | edit for update; view-draft for presence | Epoch, unique request, base watermark, bounded typed edits or presence → acknowledged update or scoped conflict, current watermark. |
@@ -111,7 +112,7 @@ Names in this table are conceptual Content Editor public interactions; owner met
 | inspectImport / importContent | POST /admin/structured-documents/imports/inspect or /commit | publisher.<type>.edit | Format/version, bounded native JSON or CSV/TSV, explicit mapping/loss acknowledgement → validation report or new draft receipt. |
 | exportContent | GET /admin/documents/{id}/export | publisher.<type>.view-draft and current export/disclosure authority | Exact revision, format, sheet?, approved projections?, format-specific options? → authorised native JSON/CSV/TSV or enabled workbook/board file, source revision, qualified loss metadata and applicable digest. |
 
-Queries and commands are asynchronous except bounded local editing, local comparison and composition declarations. Queries have no business mutation. Validate request shape and cap payload before transmission, but owner rechecks every command including direct HTTP. Preserve Publisher's 401 unauthenticated, 403 forbidden/insufficient-assurance, 404 concealed absence, 400 validation-failed, 409 conflict, 429 throttled and 503 unavailable semantics; successful responses use actual owner receipt, not assumed status. Never treat API-disabled 404 as authorisation to use an alternate route. The table defines the intended mapping; existing Publisher operations remain compatible and newly specified session/structured exchange operations are implementation obligations, not existing API claims. Generic site-wide Publisher import/export remains a separate server-only administrative operation.
+Queries and commands are asynchronous except bounded local editing, local comparison and composition declarations. Queries have no business mutation. Validate request shape and cap payload before transmission, but owner rechecks every command including direct HTTP. Preserve Publisher's 401 unauthenticated, 403 forbidden/insufficient-assurance, 404 concealed absence, 400 validation-failed, 409 conflict, 429 throttled and 503 unavailable semantics; successful responses use actual owner receipt, not assumed status. Never treat API-disabled 404 as authorisation to use an alternate route. The table defines the intended mapping to Publisher's published editorial-2 target facet; its explicit version header preserves existing routes and legacy response shapes. All target session/structured operations remain implementation obligations, not existing runtime claims. Generic site-wide Publisher import/export remains a separate server-only administrative operation.
 
 The required collaboration provider contract must establish authorised join and expiry, snapshot plus base revision/epoch, ordered deduplicated updates and acknowledgements, scoped presence, access recheck/revocation, atomic durable checkpoint with watermark and recoverable source revision/digest semantics, commit preconditions, bounded replay, reconnect, close and authoritative request reconciliation. At least-once delivery cannot cause duplicate accepted edits/checkpoints. A receipt distinguishes live acceptance from durable checkpoint and committed revision. Transport must enforce equivalent IAM and procedure checks independently of presentation, including origin protection and reconnection. Publisher owns the contract, HTTP mappings and authorised server equivalents in its conceptual specification. The stream is authenticated server-to-client delivery with bounded replay; mutations use typed commands with current authority and origin validation. No separate generic collaboration service or editor business endpoint is required.
 
@@ -170,7 +171,7 @@ Initialisation validates selected contract versions, schema/widget registration,
 
 **Dependency selection.** The standalone field mode consumes Rich Text, UI, Theme Manager and Error Normalisation; each managed mode additionally consumes Publisher. Media, Metadata, SEO and Export are optional contextual providers with their own scoped contracts. Authentication, Authorisation, Clock, Logging, Help, Search and Localisation are either Publisher-owned prerequisites or separately mounted host/provider facilities: Editor neither calls their services nor receives authority from them. Context links and resource contributions are information exchange. Help independently links to the host-mounted editorial workspace; it does not call or initialise Editor. Selected modes have no return dependency into Editor, and provider-owned operations terminate independently. The host selects compatible provider modes using FAC-10; no optional unrelated provider feature is needed to initialise a managed editing mode.
 
-**Ownership and delivery.** The established Publisher document master owns canonical workbook and whiteboard content, deterministic calculation, collaboration sessions, checkpoint custody, revision commitments and export. The existing registered-type boundary is extended with reusable built-in structured types, not a new domain or new document master. Publisher's reciprocal specification defines the complete owner model and operations. Content Editor is responsible for their usable authoring presentation; existing public contracts will be brought into conformity during implementation. No unresolved conceptual ownership or format decisions remain in the conceptual record; the provider-facing contract gaps in §8 still require reconciliation. The exact editing engine, transport implementation and persistence layout are implementation choices subject to the governing standards.
+**Ownership and delivery.** The established Publisher document master owns canonical workbook and whiteboard content, deterministic calculation, collaboration sessions, checkpoint custody, revision commitments and export. The existing registered-type boundary is extended with reusable built-in structured types, not a new domain or new document master. Publisher's reciprocal specification defines the complete owner model and operations. Content Editor is responsible for their usable authoring presentation; the additive owner contract facets are published in §8; their implementation remains future work. No unresolved conceptual ownership or format decisions remain in the conceptual record; the provider-facing target facets in §8 are now published; production readiness remains future implementation work. The exact editing engine, transport implementation and persistence layout are implementation choices subject to the governing standards.
 
 ## 6. Presentation, help and internationalisation
 
@@ -202,6 +203,8 @@ These are target root exports. All data is read-only to consumers except explici
 import type { RichTextProfile, RichTextNode, RichTextVersion,
   RichTextCheckResult, RichTextReadResult } from '@nuxt-layers/rich-text'
 import type { Catalogue } from '@nuxt-layers/error-normalisation'
+import type { PublisherEditorial as P } from '@nuxt-layers/publisher'
+import type { UiRichTextReferences } from '@nuxt-layers/ui'
 
 export type Json = null | boolean | number | string | readonly Json[] |
   { readonly [key: string]: Json }
@@ -223,10 +226,11 @@ export interface Context {
   readonly contextEpoch: string
 }
 export interface Resource {
-  readonly owner: string
-  readonly typeId: string
-  readonly id: string
-  readonly scope: Omit<Context, 'locale'|'timeZone'|'contextEpoch'|'subject'>
+  readonly owner: 'publisher'
+  readonly typeId: P.TypeKey
+  readonly id: P.PublisherId
+  readonly scope: P.PublisherScope
+  readonly locale?: P.Locale
 }
 export interface Problem {
   readonly source: string
@@ -260,164 +264,77 @@ export declare function validateField(field: Field, candidate: string): RichText
 export declare function previewField(field: Field, candidate: string): RichTextReadResult
 export declare function resetField(field: Field): Reply<FieldChange>
 
-export interface TypeDescriptor {
-  readonly owner: string
-  readonly typeId: string
-  readonly schemaVersion: string
-  readonly schema: Json
-  readonly richTextFields: readonly Pick<Field, 'path'|'version'|'profile'|'max'>[]
-  readonly widgets: readonly { path: string; widgetId: string; version: string }[]
-  readonly allowedActions: readonly ('create'|Action)[]
-  readonly defaults?: Json
-}
-export interface DocumentView {
-  readonly resource: Resource
-  readonly version: string
-  readonly digest?: string
-  readonly content: Json
-  readonly state: string
-  readonly locale?: string
-  readonly provenance?: Json
-  readonly allowedActions: readonly Action[]
-  readonly eligibility?: Json
-  readonly backlinksCount?: number
-  readonly schedule?: Schedule
-}
-export interface ListQuery {
-  type?: string; state?: string; locale?: string; search?: string
-  filters?: Readonly<Record<string, Json>>; sort?: string
-  limit?: number; cursor?: string
-}
-export interface Page<T> {
-  readonly rows: readonly T[]; readonly nextCursor?: string
-  readonly total?: number; readonly asOf?: string
-}
-export interface Schedule {
-  readonly localDateTime: string
-  readonly timeZone: string
-  readonly offset: string
-}
-export interface Intent {
-  readonly expectedVersion: string
-  readonly requestId: string
-  readonly correlationId: string
-}
-export type ActionIntent = Intent & (
-  | { action: 'save'; content: Json }
-  | { action: 'restore'; targetVersion: string }
-  | { action: 'publish'; schedule?: Schedule; withdrawal?: Schedule }
-  | { action: 'schedule'; schedule: Schedule; withdrawal?: Schedule }
-  | { action: 'unpublish'|'archive'; acknowledgedLinks: number }
-  | { action: 'submit'|'withdraw'|'reopen' }
-  | { action: 'remove'; confirmed: true; acknowledgedLinks?: number }
-)
-export interface Receipt {
-  readonly resource: Resource
-  readonly requestId: string
-  readonly version?: string
-  readonly digest?: string
-  readonly checkpointId?: string
-  readonly watermark?: string
-  readonly state?: string
-  readonly correlationId?: string
-}
-export interface HistoryRow {
-  readonly version: string; readonly digest?: string
-  readonly authorRef?: string; readonly occurredAt: string
-  readonly state: string; readonly provenance?: Json
-}
-export interface Preview {
-  readonly version: string; readonly nodes: readonly RichTextNode[]
-  readonly references: Json; readonly eligibility?: Json
-}
+export type TypeDescriptor = P.PublisherTypeView
+export type DocumentView = P.PublisherDocument
+export type ListQuery = P.EditorialListQuery
+export type Page<T> = P.EditorialPage<T>
+export type Schedule = P.LocalTime
+export type ActionIntent = P.PublisherActionRequestInput
+export type Receipt = P.PublisherReceipt
+export type HistoryRow = P.PublisherVersion
+export type Preview = P.PublisherRendered
 export interface WorkingView {
-  readonly contextEpoch: string; readonly resource: Resource
-  readonly baseVersion: string; readonly base: Json; readonly candidate: Json
-  readonly dirtyPaths: readonly string[]; readonly validation: readonly Problem[]
-  readonly state: Interaction; readonly lastConfirmedReceipt?: Receipt
-  readonly outstandingRequest?: string
-}
-export interface Session {
-  readonly resource: Resource; readonly sessionId: string; readonly epoch: string
-  readonly formatVersion: 1; readonly baseVersion: string
-  readonly checkpoint?: Receipt; readonly watermark: string
-  readonly capability: 'read'|'edit'; readonly expiresAt: string
-  readonly snapshot: Json
-}
-export interface SessionRequest {
-  readonly sessionId: string; readonly epoch: string; readonly requestId: string
-  readonly correlationId: string; readonly baseWatermark: string
-}
-export type Change = { readonly path: string; readonly value: Json;
-  readonly kind: 'replace'|'insert'|'remove'|'move'; readonly from?: string }
-export interface Update extends SessionRequest {
-  readonly operationId: string; readonly changes: readonly Change[]
-}
-export interface Presence {
-  readonly participantRef: string; readonly capability: 'read'|'edit'
-  readonly cursor?: Json; readonly expiresAt: string
-}
-export type SessionEvent =
-  | { kind: 'update'; operationId: string; watermark: string; changes: readonly Change[] }
-  | { kind: 'presence'; participants: readonly Presence[] }
-  | { kind: 'checkpoint'|'commit'; receipt: Receipt }
-  | { kind: 'conflict'|'revoked'|'expired'|'disconnected'; reason: Problem }
-export interface Checkpoint extends SessionRequest {
-  readonly expectedVersion: string
-}
-export interface Commit extends Checkpoint { readonly checkpointId: string }
-export interface Rebase extends Checkpoint { readonly candidate: Json }
-export type ExchangeFormat = 'json'|'csv'|'tsv'|'xlsx'|'ods'|'pdf'|'svg'|'png'|'jpeg'
-export interface ImportIntent {
-  readonly typeId: string; readonly format: 'json'|'csv'|'tsv'
-  readonly formatVersion: 1; readonly bytes: Uint8Array
-  readonly mapping?: Json
-}
-export interface ImportReport {
-  readonly digest: string; readonly losses: readonly string[]
+  readonly contextEpoch: string
+  readonly resource: Resource
+  readonly baseVersion: number
+  readonly base: P.PublisherContent
+  readonly candidate: P.PublisherContentInput
+  readonly dirtyPaths: readonly P.EditPath[]
   readonly validation: readonly Problem[]
+  readonly state: Interaction
+  readonly lastConfirmedReceipt?: Receipt
+  readonly lastDurableCheckpoint?: P.Checkpoint
+  readonly outstandingRequest?: P.RequestId
 }
-export interface ExportIntent {
-  readonly resource: Resource; readonly version: string
-  readonly format: ExchangeFormat; readonly sheetId?: string
-  readonly options?: Json; readonly approvedLosses: readonly string[]
-}
-export interface ExportResult {
-  readonly version: string; readonly format: ExchangeFormat
-  readonly bytes: Uint8Array; readonly mediaType: string
-  readonly digest?: string; readonly losses: readonly string[]
-}
+export type Session = P.SessionSnapshot
+export type SessionEvent = P.StreamEvent
+export type Update = P.Update
+export type Presence = P.Participant
+export type Checkpoint = P.CheckpointInput
+export type Commit = P.CommitInput
+export type Rebase = P.RebaseInput
+export type ExchangeFormat = P.StructuredFormat
+export type ImportIntent = P.ImportInput
+export type ImportReport = P.ImportReport
+export type ExportIntent = P.StructuredExportInput
+export type ExportResult = P.StructuredExportResult
 export interface DocumentInteractions {
-  listTypes(signal?: AbortSignal): Promise<Reply<readonly TypeDescriptor[]>>
+  listTypes(input?: { type?: P.TypeKey }, signal?: AbortSignal): Promise<Reply<readonly TypeDescriptor[]>>
   listDocuments(query: ListQuery, signal?: AbortSignal): Promise<Reply<Page<DocumentView>>>
-  openDocument(resource: Resource, version?: string, signal?: AbortSignal): Promise<Reply<DocumentView>>
+  openDocument(resource: Resource, version?: number, signal?: AbortSignal): Promise<Reply<DocumentView>>
   history(resource: Resource, cursor?: string, signal?: AbortSignal): Promise<Reply<Page<HistoryRow>>>
-  compare(resource: Resource, from: string, to: string, signal?: AbortSignal):
-    Promise<Reply<readonly { path: string; before?: Json; after?: Json }[]>>
-  backlinks(resource: Resource, signal?: AbortSignal): Promise<Reply<{ count: number; links: readonly Json[] }>>
-  preview(resource: Resource, version: string, signal?: AbortSignal): Promise<Reply<Preview>>
-  create(input: { typeId: string; content: Json; locale?: string; requestId: string;
-    correlationId: string }, signal?: AbortSignal): Promise<Reply<Receipt>>
+  compare(resource: Resource, from: number, to: number, signal?: AbortSignal):
+    Promise<Reply<readonly { path: P.EditPath; before?: Json; after?: Json }[]>>
+  backlinks(resource: Resource, signal?: AbortSignal): Promise<Reply<{ impactRevision: string; count: number; backlinks: P.PublisherBacklink[] }>>
+  preview(resource: Resource, version: number, signal?: AbortSignal): Promise<Reply<Preview>>
+  eligibility(resource: Resource, input: { version: number; digest: P.Digest; action: 'publish'|'submit'; at?: P.Instant },
+    signal?: AbortSignal): Promise<Reply<P.Eligibility>>
+  create(input: { type: P.TypeKey; content: P.PublisherContentInput; requestId: P.RequestId; provenance?: P.PublisherProvenance;
+    ownerGroupId?: string }, signal?: AbortSignal): Promise<Reply<Receipt>>
   act(resource: Resource, intent: ActionIntent, signal?: AbortSignal): Promise<Reply<Receipt>>
-  reconcile(resource: Resource, requestId: string, signal?: AbortSignal): Promise<Reply<Receipt>>
-  joinSession(resource: Resource, input: { mode: 'read'|'edit'; formatVersion: 1;
-    priorEpoch?: string; watermark?: string }, signal?: AbortSignal): Promise<Reply<Session>>
-  subscribeSession(session: Session, after: string, receive: (event: SessionEvent) => void):
+  remove(resource: Resource, input: { expectedVersion: number; requestId: P.RequestId; acknowledgedLinks: number;
+    impactRevision: string; confirmed: true; purpose?: string }, signal?: AbortSignal): Promise<Reply<Receipt>>
+  reconcile(resource: Resource, requestId: P.RequestId, signal?: AbortSignal): Promise<Reply<Receipt | null>>
+  reconcileCreation(type: P.TypeKey, requestId: P.RequestId, signal?: AbortSignal): Promise<Reply<Receipt | null>>
+  joinSession(resource: Resource, input: Omit<P.JoinInput,'documentId'|'locale'>, signal?: AbortSignal): Promise<Reply<Session>>
+  subscribeSession(session: Session, after: number, receive: (event: SessionEvent) => void):
     Reply<{ unsubscribe(): void }>
-  applyUpdate(resource: Resource, update: Update, signal?: AbortSignal): Promise<Reply<Receipt>>
-  updatePresence(resource: Resource, request: SessionRequest, cursor?: Json): Promise<Reply<Presence>>
-  checkpoint(resource: Resource, request: Checkpoint): Promise<Reply<Receipt>>
-  commitSession(resource: Resource, request: Commit): Promise<Reply<Receipt>>
-  resolveSessionConflict(resource: Resource, request: Rebase): Promise<Reply<Session>>
-  leaveSession(resource: Resource, request: SessionRequest): Promise<Reply<Receipt>>
-  inspectImport(input: ImportIntent): Promise<Reply<ImportReport>>
-  importContent(input: ImportIntent & { inspectionDigest: string; acknowledgedLosses: readonly string[];
-    requestId: string; correlationId: string }): Promise<Reply<Receipt>>
+  applyUpdate(resource: Resource, sessionId: P.PublisherId, update: Update, signal?: AbortSignal): Promise<Reply<Receipt>>
+  updatePresence(input: P.PresenceInput, signal?: AbortSignal): Promise<Reply<Presence>>
+  checkpoint(input: Checkpoint, signal?: AbortSignal): Promise<Reply<P.Checkpoint>>
+  commitSession(input: Commit, signal?: AbortSignal): Promise<Reply<Receipt>>
+  resolveSessionConflict(input: Rebase, signal?: AbortSignal): Promise<Reply<Session>>
+  leaveSession(input: P.LeaveInput, signal?: AbortSignal): Promise<Reply<Receipt>>
+  inspectImport(input: ImportIntent, signal?: AbortSignal): Promise<Reply<ImportReport>>
+  importContent(input: ImportIntent & { digest: P.Digest; approvedLosses: readonly string[];
+    requestId: P.RequestId }, signal?: AbortSignal): Promise<Reply<Receipt>>
   exportContent(input: ExportIntent, signal?: AbortSignal): Promise<Reply<ExportResult>>
 }
 export interface SpecialistIntent {
-  readonly resource: Resource; readonly session: Session
-  readonly candidate: Json; readonly changes: readonly Change[]
+  readonly resource: Resource
+  readonly session: Session
+  readonly candidate: P.PublisherContentInput
+  readonly changes: readonly P.EditOperation[]
 }
 export interface WidgetContribution {
   readonly id: string; readonly version: string
@@ -438,21 +355,25 @@ export interface MountedEditor {
   readonly mode: Mode
   readonly contextEpoch: string
   readonly documents?: DocumentInteractions
+  selectReference(selection: ContextualSelection): Reply<ContextualSelection>
+  contextualAction(result: ContextualResult): Reply<ContextualResult>
   registerWidget(contribution: WidgetContribution): Reply<WidgetContribution>
-  editSpecialist(intent: SpecialistIntent): Reply<{ candidate: Json; validation: readonly Problem[] }>
+  editSpecialist(intent: SpecialistIntent): Reply<{ candidate: P.PublisherContentInput; validation: readonly Problem[] }>
   unmount(): void
 }
-// Editor-owned adapter projection; NOT an existing Publisher export.
-// Provider must supply public, compatible operations; no host business logic.
+// Selected Publisher target facade; bind only the owner-published editorial-2 client.
+// Reusable Editor-owned adapter performs projection and field-level presentation without business logic.
 export interface ManagedBinding {
-  readonly contractVersion: 1
-  bind(context: Context): Reply<DocumentInteractions>
+  readonly contractVersion: 2
+  readonly client: P.EditorialClient
 }
 export interface EditorComposition {
   readonly providers: { readonly richText: 1; readonly ui: 1;
-    readonly themeVocabulary: 2; readonly errorNormalisation: 1 }
+    readonly themeContract: 1; readonly themeVocabulary: 2; readonly errorNormalisation: 1 }
   readonly options?: PresentationOptions
   readonly managed?: ManagedBinding
+  readonly seo?: import('@nuxt-layers/seo').SeoEditorial.Client
+  readonly effectiveOptions?: { readonly revision: string; readonly options: PresentationOptions }
   // Provider-owned independent views, explicitly registered by host selection;
   // no Editor-owned service or credentials.
   readonly widgets?: readonly WidgetContribution[]
@@ -466,7 +387,52 @@ export declare function composeEditor(input: EditorComposition): Reply<EditorReg
 export declare const CONTENT_EDITOR_ERRORS: Catalogue
 ```
 
-Provider version values identify selected compatible contracts, not authority or proof of readiness. The composition operation verifies the registered actual providers and resource contributions; an incompatible or absent member disables the selected mode even if a consumer supplies the expected number. A widget contribution must be host-approved at composition and resolve to an explicitly registered public component; registerWidget refuses unknown, duplicate conflicting or incompatible IDs. editSpecialist validates and stages a bounded working intent only; durability requires the owner operations. Field operations are bounded and synchronous, with no provider mutation. Invalid edit text can be returned as a working candidate with rejected validation; it must never be marked saved. Read-only/disabled cannot change/reset a source. Reset emits the supplied original only for an authorised editable field. The validation and preview functions delegate to Rich Text version 1; a safe parse fallback cannot satisfy the save check. A session update's paths/changes are Editor intent, not a new canonical operation grammar: the owner adapter must map them without truncation or semantic loss to the accepted Publisher format; unsupported change is rejected. Until Publisher publishes exact canonical command and stream shapes, this is a target independent Editor boundary, NOT a wire schema.
+Provider version values identify selected compatible contracts, not authority or proof of readiness. The composition operation verifies the registered actual providers and resource contributions; an incompatible or absent member disables the selected mode even if a consumer supplies the expected number. A widget contribution must be host-approved at composition and resolve to an explicitly registered public component; registerWidget refuses unknown, duplicate conflicting or incompatible IDs. editSpecialist validates and stages a bounded working intent only; durability requires the owner operations. Field operations are bounded and synchronous, with no provider mutation. The controlled component modelValue is the working value; Field.source is the owner-supplied original for reset, replacement of the owner baseline is explicit through props, does not silently discard a dirty value. Emit change/validation per accepted local candidate and no mutation event in read-only/disabled state. Invalid edit text can be returned as a working candidate with rejected validation; it must never be marked saved. Read-only/disabled cannot change/reset a source. Reset emits the supplied original only for an authorised editable field. The validation and preview functions delegate to Rich Text version 1; a safe parse fallback cannot satisfy the save check. Session updates are already PublisherEditorial.EditOperation, using stable owner IDs and expected prior value. The adapter does not invent paths or recalculate formulas. Request ID is the unique operation/deduplication ID, owner watermark/epoch and numeric committed version pass unchanged. A rejected update advances nothing. Map Publisher live acceptance, durable Checkpoint, committed revision and pending/uncertain receipt separately.
+
+### Exact owner adapter mapping
+
+Mount managed mode only with `managed.contractVersion === 2` and `managed.client.contractVersion === 2`, selected through `usePublisher().editorial` or the equivalent independently authorised server binding. Host supplies approved context and the provider client; the Editor implements projection, never host reimplementation. Bind the client's trusted scope to the current context; verify resource owner, scope, locale and type against each owner result, abort and discard on context epoch change. All scalar owner IDs, versions, digests, watermarks, request IDs, checkpoint IDs and source structured values pass unchanged. No parsing opaque IDs. Creation type descriptor uses eligible type, JSON Schema, declared widgets/defaults/paths and allowedActions; rich-text field version 1 (default), no invented schema. Current action hints and source-specific effect determine presentation. The corresponding exact HTTP paths and request/response types are in Publisher's additive editorial-2 contract; client sends X-Publisher-Contract: editorial-2 on reused paths. No independent Editor HTTP interface. Browser never sends a trusted caller, scope or assurance proof.
+
+| Editor operation | Publisher editorial client | Result mapping |
+|---|---|---|
+| listTypes / listDocuments / openDocument | listDocumentTypes / listDocuments / getDocument | owner descriptors/page/document unchanged; no hidden counts, no local pagination inference |
+| history / compare | listHistory / getDocument twice | exact two authorised revision values; local field-level diff, never raw markup |
+| backlinks / preview / eligibility | getImpact / getPreview / eligibility | exact impactRevision, count, version, digest and qualified result; safe trees per field with current references; open authorised historical revision only |
+| create / act / remove | createDocument / transitionDocument / deleteDocument | preserve request and expectedVersion, acknowledge impact; confirmed=true only UI control, not credential; schedule intent uses publish with publishLocal/unpublishLocal or UTC instants, restore uses version, no parallel action vocabulary |
+| reconcile / reconcileCreation | getReceipt / getCreationReceipt | exact receipt; null means unknown/concealed, never rollback |
+| join / subscribe | joinSession / subscribeSession | source SessionSnapshot and StreamEvent unchanged; close AbortSignal on unmount, async iteration and callback per event |
+| applyUpdate / updatePresence | applyUpdate / updatePresence | same requestId and canonical operation list, live acceptance does not create saved version |
+| checkpoint / commitSession / resolveSessionConflict / leaveSession | corresponding owner method | durable Checkpoint distinguished from committed receipt; unchanged version when no content change; new owner epoch after rebase |
+| inspectImport / importContent / exportContent | inspectStructuredImport / commitStructuredImport / exportStructuredDocument | bounded exact source request, inspection digest, approved losses, verified released bytes; no direct renderer |
+
+For `Reply<T>`, a confirmed read is source-confirmed value; an authoritative receipt with committed outcome is confirmed only for its stated operation (live update acceptance is not a revision). Rejected/failed/cancelled is safe source failure, pending retains request ID, uncertain outcome retains request ID and safe reason. An unknown read or failure before dispatch reports failed rather than pretending durable outcome; null receipt remains unresolved. Discard late responses on stale context; do not turn a timeout into rejection after dispatch. For creation/import before an ID is known reconcile by type and request ID, not broad search. Local preview uses Rich Text validation and `UiRichText` with owner-qualified references; `UiToolbar` provides keyboard interaction. Map Publisher's safe document-path mapping into UiRichTextReferences.documents[id].destination (site-local route), assets[id].url into src/href only for the authorised field/reference and context. Missing entries inert. No source identity or private URL leakage. Use version 1 semantic theme contract and vocabulary 2; use public stylesheet and semantic utilities only.
+
+Optional contextual panels use independent providers: `MediaPicker` receives source-authorised groupId/audience (and optional kinds/multiple), `select(AttachmentRef[])` stages a candidate; `MetadataTermSelector` takes vocabularyId, modelValue (TermRef[]), schemeVersion?, multiple?, disabled?, resource?, purpose and locale?, returns `update:modelValue`, `validation(AssignmentValidation)` or `unavailable(MetadataError)`; MetadataService owns selection/validation and assignment receipts. SEO uses `createSeoEditorialClient` (public root and `SeoEditorial.Client`) with key and exact sourceRevision, assignment/preview and receipts; Export's `discoverFiles/generateFile` is invoked by Publisher for source-owned generated-file release. The source preview's exportOptions declares current available format and required losses; absent generated format is not offered, and options never constitute authorisation. Owner adapters are bound through their published contracts, not generic host bridge functions. No Editor-owned Metadata/SEO/Export IAM or API. Selection only stages an authorised candidate; Publisher must revalidate upon source write. Disable an absent/unready provider panel while keeping mandatory compatible modes.
+
+### Target composition and contextual inputs
+
+Install and register the selected layers at accepted revisions; target field-only composition (no managed provider or optional panel):
+
+```ts
+import { composeEditor } from '@nuxt-layers/content-editor/field'
+const registration = composeEditor({ providers: {
+  richText: 1, ui: 1, themeContract: 1, themeVocabulary: 2, errorNormalisation: 1
+}, options: { enabledModes: ['field'] } })
+```
+
+The `/field` overload uses the same field-only Context, Field, FieldChange, Problem, Reply and presentation options limited to `presentationEnabled`, `defaultPageSize`, `enabledModes: readonly ['field']` and `presenceVisible`; field registration exposes only `modes`, `mount('field', Context)` and `unmount`, with mounted `mode`, `contextEpoch`, `unmount`. These declarations contain no optional provider imports. Use the returned successful registration to mount the field with a trusted host context; `ContentEditorField` also accepts the supplied field directly without a business service. For managed mode import root `composeEditor` instead and include `managed: { contractVersion: 2, client: usePublisher().editorial }` from the already composed Publisher layer; select document, spreadsheet and whiteboard modes together for full first-release acceptance. The host controls placement and resolves current context through its authorised application shell. Independently registered provider components and the optional SEO client are selected below. No private API, no host business mapper, no duplicate plugin, no claims of currently importable package. The declared versions must match selected actual providers; a mismatch refuses mount.
+
+```ts
+import type { AttachmentRef } from '@nuxt-layers/media/contracts'
+import type { TermRef, MetadataResourceRef, AssignmentValidation } from '@nuxt-layers/metadata/contracts'
+import type { SeoEditorial } from '@nuxt-layers/seo'
+export type ContextualSelection =
+  | { provider: 'media'; refs: readonly AttachmentRef[] }
+  | { provider: 'metadata'; resource?: MetadataResourceRef; terms: readonly TermRef[]; validation: AssignmentValidation }
+export type ContextualResult = ContextualSelection | { provider: 'seo'; result: SeoEditorial.Result<SeoEditorial.PreviewResult | SeoEditorial.Receipt> }
+```
+
+The contextual selection is returned as a candidate to the authorised mounted source, which validates it on save. No missing or unknown validation permits use. Context loss discards pending selections, preview and responses. SEO panel requests use the exact selected source key/revision through the bound public client, never forge authority. Per-mode optional client/panel absence disables that panel. Optional Export mode is selected and carried entirely by Publisher's source-owned export capability, not an Editor business dependency in runtime wiring.
 
 ### Components (Nuxt `#components`)
 
@@ -477,8 +443,8 @@ Names and interaction payloads below are target identifiers. All components rece
 | ContentEditorField | `field: Field`; `modelValue: string` | `update:modelValue(string)`, `change(FieldChange)`, `validation(RichTextCheckResult)`, `reset()` | `help`, `error({ problem: Problem })` |
 | ContentEditorWorkspace | `editor: MountedEditor`; `typeId?: string`; `resource?: Resource` | `open(Resource)`, `receipt(Receipt)`, `problem(Problem)`, `close()` | `toolbar`, `unavailable({ reason: Problem })` |
 | ContentEditorLibrary | `editor: MountedEditor`; `query: ListQuery` | `open(Resource)`, `create(typeId: string)`, `update:query(ListQuery)` | `empty`, `unavailable` |
-| ContentEditorHistory | `editor: MountedEditor`; `resource: Resource` | `preview(version: string)`, `receipt(Receipt)`, `problem(Problem)` | `empty`, `unavailable` |
-| ContentEditorPreview | `editor: MountedEditor`; `resource: Resource`; `version: string`; `candidate?: Json` | `close()`, `problem(Problem)` | `unavailable` |
+| ContentEditorHistory | `editor: MountedEditor`; `resource: Resource` | `preview(version: number)`, `receipt(Receipt)`, `problem(Problem)` | `empty`, `unavailable` |
+| ContentEditorPreview | `editor: MountedEditor`; `resource: Resource`; `version: number`; `candidate?: P.PublisherContentInput` | `close()`, `problem(Problem)` | `unavailable` |
 | ContentEditorQueues | `editor: MountedEditor`; `query: ListQuery` | `open(Resource)`, `receipt(Receipt)` | `empty`, `unavailable` |
 | ContentEditorSpreadsheet | `editor: MountedEditor`; `session: Session`; `readOnly?: boolean` | `change(Update)`, `receipt(Receipt)`, `problem(Problem)` | `toolbar`, `unavailable` |
 | ContentEditorWhiteboard | same as Spreadsheet | same as Spreadsheet | same as Spreadsheet |
@@ -505,29 +471,27 @@ Workbook calculations are general authoring aids, not authoritative accounting o
 
 Stable row/column identities preserve references when reordering, sorting or inserting; sorting moves whole rows as one validated operation, filtering is a transient view only. Copy/fill translates relative references by positional offset, preserves absolute components and yields REF for missing/out-of-bounds targets; cross-sheet references retain sheet identity. Deletion invalidates references to deleted identities; no silent retargeting. Board object deletion requires explicit connector/group cleanup in the same operation; groups move together, preserve member relative geometry, and ungroup without deleting children. Reordering/layering maintains unique object order. Media resolves through Media's existing qualified reference contract; unavailable references are withheld, not replaced by arbitrary URLs. Default accessible presentation includes semantic table headers/labels and a board object description/list; authoring UI preserves these fields.
 
-## 8. Provider compatibility and reconciliation register
+## 8. Provider compatibility and reconciliation
 
-The following register is based on the public root contracts available on default branches at preparation. A target-contract version is not operational certification. No provider repository is changed in this PR.
+Contract versions refer to published target facets, not operational certification. All referenced facets are available at their owning sources; actual package versions and real-provider conformance remain future implementation gates.
 
-| Provider / required facet | Verified public surface and target requirement | Disposition |
+| Provider / compatibility | Consumed public interface | Absence / constraint |
 |---|---|---|
-| RichText 1 | Root exports validateRichTextField, validateRichText, readRichText, discoverRichTextFields, validateRichTextTree; canonical Markdown/safe tree version 1. | Target compatible; provider implementation is partial. Do not substitute unversioned parse fallback. |
-| ErrorNormalisation 1 | Root Catalogue, resolveDefinition, normaliseError, sanitiseError and prepareMessageReference; schema 1, canonical safe outcome/retry. | Target compatible; positional legacy vs target request record noted by provider. Use accepted target, not legacy guess. |
-| UI 1 | Nuxt #components documented accessible primitive subset; no broad safe-tree renderer contract in current increment. | Required renderer and full target primitives need published compatible interface. Existing primitive compatibility retained. |
-| ThemeManager | Public presentation.css, semantic vocabulary version 2, public runtime composable. No accepted versioned complete composition contract. | Consume public semantic tokens only. Do not import internal provider utilities or alter Theme Manager. Confirm compatible public theme facet and activation before full acceptance. |
-| Publisher | Current usePublisher().types/documents/document/history/backlinks/create/act/remove; server functions and admin routes, expectedVersion, concealed absence, safe tree. Existing action spellings and legacy errors preserved. Conceptual reciprocal §3.1–3.3 requires session/stream, receipts, structured formats and revision-aware import/export, effective descriptor/action and eligibility projections. | BLOCKED for managed modes: exact source-owned types, operation signatures, HTTP payload schemas, stream/replay and version declarations not published. No alternate editor API, no legacy save bypass. Publisher remains independently consumable; publish additive target reconciliation at Publisher's source, preserving accepted legacy entry points and semantics. |
-| Media 1 | MediaPicker(groupId, kinds?, multiple?, audience), select(AttachmentRef[]), cancel; MediaImage and Media owner eligibility. | Optional, target compatible. Return qualified references only; source still authorises use, no direct storage. |
-| Metadata | Root contract is UUID Generator dependency facet only, not taxonomy/semantic provider. | Optional, disable panel until owner publishes compatible selection/validation interfaces. |
-| SEO | No root contract available; authorised assignment and preview in design. | Optional, disable panel until published source-qualified assignment and inert preview operations; no Editor SEO state. |
-| Export | No root contract available; stateless verified safe generation defined in design. | Optional, disable generated files. Native exchange remains Publisher-owned. Publish exact generated-file inputs/results at Export and Publisher owner. |
+| RichText 1 | [CONTRACT.md](https://github.com/nuxt-layers/rich-text/blob/master/CONTRACT.md): validateRichTextField, validateRichText, readRichText, discoverRichTextFields, validateRichTextTree | Required all modes; no legacy parse fallback |
+| ErrorNormalisation 1 | [CONTRACT.md](https://github.com/nuxt-layers/error-normalisation/blob/master/CONTRACT.md): Catalogue, resolveDefinition, normaliseError, sanitiseError, prepareMessageReference | Required; safe failure projection and certainty preserved |
+| UI 1 | [CONTRACT.md](https://github.com/nuxt-layers/ui/blob/master/CONTRACT.md): existing primitives, additive UiToolbar, UiRichText | Required target facet; no component-library private imports |
+| SemanticPresentationTheme 1 | [Theme Manager CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/master/CONTRACT.md): public presentation.css, vocabulary 2; capability.json declares SemanticPresentationTheme 1 | Required semantic theme only; no Theme Management operation, internal provider or management configuration; default theme independent of store |
+| PublisherService 2 | [CONTRACT.md](https://github.com/nuxt-layers/publisher/blob/master/CONTRACT.md): PublisherEditorial namespace, editorial-2 client, document definitions, revision, lifecycle, approval, query, collaboration, structured content | Required for managed modes, optional to standalone field; source owns all checks and durable effects; no legacy save bypass |
+| Media 1 | [CONTRACT.md](https://github.com/nuxt-layers/media/blob/master/CONTRACT.md): MediaPicker, AttachmentRef, authorised eligibility | Optional; disable reference control but preserve owner constraints |
+| Metadata 1 | [CONTRACT.md](https://github.com/nuxt-layers/metadata/blob/master/CONTRACT.md): MetadataService, MetadataTermSelector, selection/assignment | Optional contextual panel; exact owner revision and selection validation; no duplicate assignments |
+| SEO 1 | [CONTRACT.md](https://github.com/nuxt-layers/seo/blob/master/CONTRACT.md): source-qualified editorial assignment and preview facet, createSeoEditorialClient | Optional inert contextual panel, no public markup or indexing inference |
+| Export 1 | [CONTRACT.md](https://github.com/nuxt-layers/export/blob/master/CONTRACT.md): discover-files, generate-file, source-authorised exact revision generation | Optional owner-mediated export; native JSON/CSV/TSV remain Publisher-owned |
 
-The information exchange relationships with Authentication, Authorisation, Localisation, Search, Clock, Logging and Help are not direct package/service dependencies. Host-mounted contextual views operate in their own authority; Editor passes only source-eligible reference/revision and reopens through owner. Publisher owns review/eligibility, Workflow authorisation and evidence. No bidirectional required dependency; no implicit source grant from a picker, theme or mounted panel.
-
-Contract readiness exclusions: provider reconciliation is an acceptance dependency, not missing production implementation of Content Editor. A developer may implement isolated supplied-field and managed presentation against the declared Editor projections and mock authoritative outcomes, but cannot claim full independent cross-provider composition until the precise source signatures are published. The Publisher conceptual record already establishes ownership and full behavioural scope; no change to it is proposed merely to mask the gap. Source owners should publish additive matching facets, then revise this register and capability ranges before implementation acceptance.
+Authentication, Authorisation, Localisation, Search, Clock, Logging and Help remain information-exchange relationships, not direct package/service dependencies. Host-mounted contextual views act under their own authority; Editor accepts eligible source reference/revision and reopens through owner. Publisher independently enforces approval, scope and procedures. The scoped provider contracts do not constitute acceptance of unrelated owner features. The Editor's optional assignment and reference panels do not change a source resource unless the selected owner confirms its own command. Existing published signatures remain available; the additive editorial-2 selector explicitly separates target wire shapes from the legacy Publisher wire contract. No reverse dependency or fallback shortcut. All required design-facing public contract reconciliation for Content Editor is complete; implementation, real-provider acceptance, dependency runtime readiness and any wider owner preparation remain separate gates. Do not enable an unimplemented or incompatible provider.
 
 ## 9. Mock and compatibility acceptance
 
-A conformant substitute reproduces field profile and bounds, exact context/epoch, schema-preservation, source-authorised discovery and concealment, lifecycle and version preconditions, current permission/assurance, source receipts, disjoint merge/conflict, duplicate/reordered update handling, checkpoint vs commit, expiry/revocation, unavailable/unknown outcomes, optional feature absence, loss acknowledgements and read-only behaviour. It must be isolated in a test-only composition, never provide production authority or replace owner-side checks. No test-double export claims implementation. Real-provider acceptance requires CE-01–CE-12 below; the present target contract is not evidence of G2/G3/G4 satisfaction. Preserve source schema, identifiers, existing version-1 entry points and error meanings; additive optional features only within a compatible version. Any breaking change requires governed review and a published version transition. Source contracts remain authoritative.
+A conformant substitute reproduces field profile and bounds, exact context/epoch, schema-preservation, source-authorised discovery and concealment, lifecycle and version preconditions, current permission/assurance, source receipts, disjoint merge/conflict, duplicate/reordered update handling, checkpoint vs commit, expiry/revocation, unavailable/unknown outcomes, optional feature absence, loss acknowledgements and read-only behaviour. It must be isolated in a test-only composition, never provide production authority or replace owner-side checks. No test-double export claims implementation. Real-provider acceptance requires CE-01–CE-12 below; the present target contract is not evidence of implemented G3/G4 satisfaction. G2 documentation review is separate from implementation evidence. Preserve source schema, identifiers, existing version-1 entry points and error meanings; additive optional features only within a compatible version. Any breaking change requires governed review and a published version transition. Source contracts remain authoritative.
 
 ## 10. Implementation acceptance criteria
 

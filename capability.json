@@ -33,18 +33,25 @@
       "purpose": "Accessible primitives and safe rendering. All presentation modes."
     },
     {
-      "capability": "ThemeManager",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "1",
       "optional": false,
       "purpose": "Effective semantic theme. All presentation modes."
     },
     {
-      "capability": "Publisher",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "capability": "PublisherService",
+      "contractVersion": "2",
       "optional": true,
-      "purpose": "Authoritative document, structured-content, collaborative-session, checkpoint, revision and lifecycle contracts. Managed document, workbook and whiteboard modes. Managed modes unavailable; standalone supplied field editor remains."
+      "purpose": "Authoritative document, structured-content, collaborative-session, checkpoint, revision and lifecycle contracts. Managed document, workbook and whiteboard modes. Managed modes unavailable; standalone supplied field editor remains.",
+      "interfaces": [
+        "document-definition",
+        "document-revision",
+        "publication-approval",
+        "publication-lifecycle",
+        "publication-query",
+        "collaborative-authoring",
+        "structured-document-content"
+      ]
     },
     {
       "capability": "Media",
@@ -54,15 +61,13 @@
     },
     {
       "capability": "Metadata",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": true,
       "purpose": "Authorised taxonomy and semantic checks. Classification panel. Disable panel."
     },
     {
       "capability": "SEO",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": true,
       "purpose": "Source-qualified SEO assignment and preview. SEO panel. Disable panel."
     },
@@ -74,17 +79,17 @@
     },
     {
       "capability": "Export",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": true,
       "purpose": "Authorised owner-selected safe rendering. Document export. Disable export."
     }
   ],
   "publicExports": [
-    "."
+    ".",
+    "./field"
   ],
   "integration": {
     "composition": "composeEditor",
-    "status": "Target only; required compatible provider facets and real-provider evidence remain outstanding."
+    "status": "Target contract; provider facets reconciled. Production implementation and real-provider evidence remain outstanding."
   }
 }
