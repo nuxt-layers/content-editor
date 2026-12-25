@@ -140,8 +140,10 @@ Invalid options are rejected at composition. A host may pass `effectiveOptions` 
 | Context, per mount | `Context` | Derived by the server. Immutable while mounted; a change needs a new mount |
 | Placement | Host pages | Routes, navigation and access guard |
 | SEO client (optional) | `createSeoEditorialClient` from `@nuxt-layers/seo` | Enables the SEO panel |
+| Submissions client (optional) | `ManagedBinding.submissions`, a `SubmissionsClient` | The two Publisher contribution methods of `usePublisher()`; Publisher does not yet publish their typed signatures, so check them and adapt if they differ |
+| Review decision view (optional) | The `decision` slot of `ContentEditorSubmissions` | The review procedure's own component; absent, no decision can be made here |
 
-The host writes no mapping, business or merge code.
+The host writes no business or merge code.
 
 ## 4. Client and server functions
 
@@ -275,6 +277,24 @@ export interface DocumentInteractions {
   importContent(input: ImportIntent & { digest: P.Digest; approvedLosses: readonly string[];
     requestId: P.RequestId }, signal?: AbortSignal): Promise<Reply<Receipt>>
   exportContent(input: ExportIntent, signal?: AbortSignal): Promise<Reply<ExportResult>>
+  listSubmissions(resource: Resource, query?: { status?: SubmissionStatus; cursor?: string }, signal?: AbortSignal):
+    Promise<Reply<Page<Submission>>>
+  includeSubmission(resource: Resource, input: { receiptId: P.PublisherId; receiptVersion: number; expectedVersion: number;
+    requestId: P.RequestId }, signal?: AbortSignal): Promise<Reply<Submission>>
+}
+export type SubmissionStatus = 'pending'|'accepted'|'rejected'|'cancelled'|'failed'
+/** Publisher's ContributionReceipt (§8.2). */
+export interface Submission {
+  readonly receiptId: P.PublisherId; readonly documentId: P.PublisherId; readonly locale: P.Locale
+  readonly status: SubmissionStatus; readonly receiptVersion: number; readonly digest: P.Digest; readonly caseRef?: string
+  readonly includedVersion?: number; readonly createdAt: P.Instant; readonly updatedAt: P.Instant
+}
+/** Built by the host over Publisher's contribution routes; `EditorClient` does not carry them. */
+export interface SubmissionsClient {
+  listContributions(input: { documentId: P.PublisherId; status?: SubmissionStatus; cursor?: string }, signal?: AbortSignal):
+    Promise<{ items: Submission[]; nextCursor?: string; observedAt: P.Instant }>
+  includeContribution(input: { receiptId: P.PublisherId; receiptVersion: number; expectedVersion: number;
+    requestId: P.RequestId }, signal?: AbortSignal): Promise<Submission>
 }
 export interface SpecialistIntent {
   readonly resource: Resource
@@ -310,6 +330,7 @@ export interface MountedEditor {
 export interface ManagedBinding {
   readonly contractVersion: 2
   readonly client: P.EditorialClient
+  readonly submissions?: SubmissionsClient
 }
 export interface EditorComposition {
   readonly providers: { readonly richText: 1; readonly ui: 1;
@@ -375,6 +396,8 @@ A selection only stages a candidate; Publisher validates it again on save. An ab
 | `checkpoint`, `commitSession`, `resolveSessionConflict` | Same names | `POST …/checkpoints`, `…/commits`, `…/rebase` |
 | `leaveSession` | Same name | `DELETE …/participants/self` |
 | `inspectImport`, `importContent`, `exportContent` | `inspectStructuredImport`, `commitStructuredImport`, `exportStructuredDocument` | `POST /admin/structured-documents/imports/inspect`, `…/commit`, `GET /admin/documents/{documentId}/export` |
+| `listSubmissions` | `SubmissionsClient.listContributions` | `GET /admin/documents/{documentId}/contributions` |
+| `includeSubmission` | `SubmissionsClient.includeContribution` | `POST /admin/contributions/{receiptId}/include` |
 
 The client sends `X-Publisher-Contract: editorial-2` on reused paths. Schedule with the `publish` action and `publishLocal`, `unpublishLocal` or instants. Restore with the `restore` action and a version.
 
@@ -388,7 +411,7 @@ The client sends `X-Publisher-Contract: editorial-2` on reused paths. Schedule w
 | `failed` | Failed before dispatch, a read failed, or local work failed | Retry reads at most twice, with backoff |
 | `uncertain` | Sent, outcome unknown | Call `reconcile` or `reconcileCreation`. Never resend blindly |
 
-A `null` receipt stays unresolved; it does not prove rollback. Responses that arrive after the context changes are discarded.
+A `null` receipt stays unresolved; it does not prove rollback. After an `uncertain` inclusion, list the submissions again and read the status. Responses that arrive after the context changes are discarded.
 
 ### 4.5 Errors
 
@@ -421,6 +444,7 @@ Content Editor declares none. Publisher checks these on every call; `may` and `a
 | `publisher.<type>.edit` | Create, save, submit, withdraw, reopen, restore, session updates, checkpoint, commit, rebase, import | Changes drafts |
 | `publisher.<type>.publish` | Publish, schedule, unpublish, archive | Changes what the public sees; step-up as Publisher and the host require |
 | `publisher.<type>.delete` | Permanent removal | Irreversible; confirmation, `expectedVersion` and step-up |
+| `publisher.<type>.include` | List a document's member submissions and include an approved one | Adds member material to a draft; never publishes |
 
 Field mode asks for no permission: it edits a value inside the host's own form, and the source checks the save. After step-up the editor reloads the source and asks the user to confirm again.
 
@@ -435,6 +459,7 @@ The presentation part is a set of components; Content Editor registers no page. 
 | `/:type/new`, `/:type/:id` | `ContentEditorWorkspace` | Schema-derived form, validation, save state, lifecycle actions, panels |
 | `/:type/:id/history` | `ContentEditorHistory` | Versions, comparison, historical preview, restore |
 | `/:type/:id/preview` | `ContentEditorPreview` | Local, source or revision preview |
+| `/:type/:id/submissions` | `ContentEditorSubmissions` | A document's member submissions, their review state and inclusion |
 | Embedded | `ContentEditorField`, `ContentEditorSpreadsheet`, `ContentEditorWhiteboard`, `ContentEditorCollaboration` | Editing and live state |
 
 Every component accepts `disabled?: boolean` and `labelKey?: string`.
@@ -447,15 +472,16 @@ Every component accepts `disabled?: boolean` and `labelKey?: string`.
 | `ContentEditorHistory` | `editor`; `resource` | `preview(version)`, `receipt(Receipt)`, `problem(Problem)` | `empty`, `unavailable` |
 | `ContentEditorPreview` | `editor`; `resource`; `version: number`; `candidate?` | `close()`, `problem(Problem)` | `unavailable` |
 | `ContentEditorQueues` | `editor`; `query` | `open(Resource)`, `receipt(Receipt)` | `empty`, `unavailable` |
+| `ContentEditorSubmissions` | `editor`; `resource` | `included(Submission)`, `problem(Problem)` | `decision({ submission })`, `empty`, `unavailable` |
 | `ContentEditorSpreadsheet` | `editor`; `session: Session`; `readOnly?: boolean` | `change(Update)`, `receipt(Receipt)`, `problem(Problem)` | `toolbar`, `unavailable` |
 | `ContentEditorWhiteboard` | As the spreadsheet | As the spreadsheet | As the spreadsheet |
 | `ContentEditorCollaboration` | `editor`; `session` | `status(Interaction)`, `receipt(Receipt)`, `problem(Problem)` | `unavailable` |
 
-Slots add presentation; they never replace validation or an action.
+Slots add presentation; they never replace validation or an action. The `decision` slot takes the review procedure's own view, which records approve or reject for `submission.caseRef`; the component records no decision.
 
-**Messages.** en-GB keys under `content-editor.`: `field.*`, `toolbar.*`, `schema.*`, `documents.*`, `preview.*`, `history.*`, `action.*`, `review.*`, `schedule.*`, `reference.*`, `collaboration.*`, `recovery.*`, `spreadsheet.*`, `whiteboard.*`, `status.*`, `configuration.*`, `help.*` and one per error code in §4.5. The host may override them. Parameters are bounded counts, field-label references, format tokens and authorised display values.
+**Messages.** en-GB keys under `content-editor.`: `field.*`, `toolbar.*`, `schema.*`, `documents.*`, `preview.*`, `history.*`, `action.*`, `review.*`, `schedule.*`, `reference.*`, `submissions.*`, `collaboration.*`, `recovery.*`, `spreadsheet.*`, `whiteboard.*`, `status.*`, `configuration.*`, `help.*` and one per error code in §4.5. The host may override them. Parameters are bounded counts, field-label references, format tokens and authorised display values.
 
-**Help.** Topics `content-editor.field`, `.documents`, `.schema`, `.preview`, `.history`, `.review`, `.schedule`, `.references`, `.collaboration`, `.recovery`, `.spreadsheet`, `.whiteboard`, `.access`, `.configuration` and `.errors`, contributed whether or not the host mounts Help.
+**Help.** Topics `content-editor.field`, `.documents`, `.schema`, `.preview`, `.history`, `.review`, `.schedule`, `.references`, `.submissions`, `.collaboration`, `.recovery`, `.spreadsheet`, `.whiteboard`, `.access`, `.configuration` and `.errors`, contributed whether or not the host mounts Help.
 
 ## 7. Headless surface
 
@@ -476,6 +502,8 @@ Publisher works without Content Editor. A screen that replaces it, and these com
 **Forms.** Built from the type's JSON Schema, declared widgets and defaults. Unknown or uneditable values are preserved. If a required field or constraint cannot be shown safely, creation and saving are refused. Schema-supplied code, remote references and unlisted components are never run.
 
 **Widgets.** Each must be approved at composition and name a registered public component. `registerWidget` refuses an unknown, conflicting or incompatible id. `editSpecialist` stages a candidate only.
+
+**Submissions.** Lists one document's submissions by status. Inclusion is offered for a pending one; Publisher refuses it unless the review approved it, and sends `version-stale` if the document moved. An accepted submission is a draft revision, not a publication. Without `managed.submissions` the view shows as unavailable, as it does on `contribution-disabled`.
 
 **States.** `clean`, `dirty`, `validating`, `saving`, `conflict`, `disconnected`, `uncertain`, `access-lost`, `closed`. Leaving while unsaved or uncertain warns. Lost access clears protected content at once.
 
@@ -824,6 +852,7 @@ A conforming substitute also reproduces, for whatever it implements: permission 
 ## 10. You will hit this
 
 - IDs are lowercase UUIDv7; request IDs are 1–128 printable ASCII characters.
+- A submission receipt does not yet carry the submitted asset, caption, alternative text or submitter, and there is no list across documents. Until Publisher publishes these, the view cannot show them.
 - A disabled Publisher API answers 404. Do not look for another route.
 - A live accepted update, a checkpoint and a committed version are three different things.
 - While a session holds uncommitted edits, Publisher refuses `submit` and `publish` (`session-stale`).
