@@ -2,7 +2,7 @@
 
 `@nuxt-layers/content-editor` is the reusable authoring presentation for content owned by Publisher and other source artefacts. It supplies standalone formatted fields, schema-directed document editing, revision and lifecycle views, real-time collaborative editing, spreadsheet and whiteboard controls, and recovery from source-owned checkpoints. It owns no content, session custody, calculation, publication, identity or storage.
 
-This repository contains the target contract and declarations only, without implementation or release. The conceptual design is listed in [RESOURCES.md](RESOURCES.md); [docs/design.md](docs/design.md) is an earlier note that it supersedes.
+This repository contains the target contract and declarations only, without implementation or release. The conceptual design is listed in [RESOURCES.md](RESOURCES.md).
 
 ## Integration
 

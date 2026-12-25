@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- Removed the superseded design note; the conceptual design is the only design record.
 - Rebuilt the target contract as a consumer contract: the required section order, composition and component examples, the provider types it exposes and a test substitute. Purpose discussion, rationale and acceptance criteria stay in the conceptual design.
 
 ## Unreleased
