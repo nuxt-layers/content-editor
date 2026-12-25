@@ -2,7 +2,7 @@
 
 `@nuxt-layers/content-editor` is the reusable authoring presentation for content owned by Publisher and other source artefacts. It supplies standalone formatted fields, schema-directed document editing, revision and lifecycle views, real-time collaborative editing, spreadsheet and whiteboard controls, and recovery from source-owned checkpoints. It owns no content, session custody, calculation, publication, identity or storage.
 
-**Status: target contract preparation.** No package implementation or release exists. The current [conceptual design](https://github.com/nuxt-layers/architecture/blob/master/docs/presentation/content-editor/presentation-record.md) supersedes the historical [design note](docs/design.md). The mandatory collaborative provider interfaces and optional contextual facets have been reconciled and are listed in [CONTRACT.md](CONTRACT.md). Target documentation is ready for independent implementation; actual provider implementations and acceptance remain future work.
+This repository contains the target contract and declarations only, without implementation or release. The conceptual design is listed in [RESOURCES.md](RESOURCES.md); [docs/design.md](docs/design.md) is an earlier note that it supersedes.
 
 ## Integration
 
